@@ -1,0 +1,132 @@
+class Solution {
+    public double myPow(double x, int n) {
+        if(x==0) return 0;
+        if(n==0) return 1;
+        double res=1;
+        long power=Math.abs((long)n);
+        while(power>0)
+        {
+            if((power&1)==1)
+            {
+                res*=x;
+            }
+            x*=x;
+            power>>=1;
+        }
+        return n>=0?res:1/res;
+    }
+}
+//
+## 🚀 Problem: Pow(x, n)
+
+Implement the function **`pow(x, n)`**, which calculates **x raised to the power n** (i.e., `xⁿ`).
+
+The result should handle both positive and negative exponents efficiently.
+
+---
+
+## 💡 Example
+
+| Input               | Output   | Explanation                  |
+| ------------------- | -------- | ---------------------------- |
+| x = 2.00000, n = 5  | 32.00000 | 2⁵ = 32                      |
+| x = 1.10000, n = 10 | 2.59374  | 1.1¹⁰ = 2.59374              |
+| x = 2.00000, n = -3 | 0.12500  | 2⁻³ = 1 / (2³) = 1/8 = 0.125 |
+
+---
+
+## 🧩 Approach
+
+This solution uses the **Exponentiation by Squaring** technique — an optimized mathematical approach that reduces the time complexity from **O(n)** to **O(log n)**.
+
+### 🔹 Step-by-step logic
+
+1. **Handle base cases:**
+
+   * If `x == 0`, return 0.
+   * If `n == 0`, return 1.
+
+2. **Convert n to long** to avoid overflow for cases like `n = Integer.MIN_VALUE`.
+
+3. **Work with the absolute value of n** — we handle negative exponents at the end.
+
+4. **Iteratively compute power using binary representation:**
+
+   * If the current bit of `n` is **1**, multiply `res` by the current `x`.
+   * Square `x` each iteration (`x = x * x`) to move to the next power of two.
+   * Right-shift `n` (`n >>= 1`) to process the next bit.
+
+5. **If n was negative**, return the reciprocal (`1 / res`).
+
+---
+
+## 🔄 Dry Runs
+
+### Example 1: x = 2.0, n = 5
+
+Binary of 5 → `101`
+
+| Step | power | (power & 1)? | x  | res | Action            |
+| ---- | ----- | ------------ | -- | --- | ----------------- |
+| Init | 5     | -            | 2  | 1   | -                 |
+| 1    | 5     | 1            | 2  | 2   | res *= x          |
+| 2    | 2     | 0            | 4  | 2   | x *= x (skip res) |
+| 3    | 1     | 1            | 16 | 32  | res *= x          |
+
+✅ **Result:** 32.0
+
+---
+
+### Example 2: x = 2.0, n = -3
+
+Binary of 3 → `11`
+
+| Step | power | (power & 1)? | x | res | Action   |
+| ---- | ----- | ------------ | - | --- | -------- |
+| Init | 3     | -            | 2 | 1   | -        |
+| 1    | 3     | 1            | 2 | 2   | res *= x |
+| 2    | 1     | 1            | 4 | 8   | res *= x |
+
+Since n < 0 → **Result = 1 / 8 = 0.125**
+
+---
+
+## 🧠 Intuition Behind the Approach
+
+Every exponent `n` can be expressed in binary form.
+Each bit represents a **power of 2**:
+[
+x^n = x^{(2^0 * b₀)} × x^{(2^1 * b₁)} × x^{(2^2 * b₂)} × ...
+]
+
+* When the bit is `1`, multiply `res` by current `x`.
+* Each loop squares `x` to move to the next higher power of 2.
+
+Example:
+( n = 13 → (1101)_2 → x^{13} = x^8 × x^4 × x^1 )
+
+---
+
+## 🧮 Complexity
+
+| Type      | Complexity | Explanation           |   |                                       |
+| --------- | ---------- | --------------------- | - | ------------------------------------- |
+| **Time**  | O(log      | n                     | ) | Because we halve n in each iteration. |
+| **Space** | O(1)       | Constant extra space. |   |                                       |
+
+---
+
+## ✅ Summary
+
+* Efficiently computes powers using **bitwise logic**.
+* Handles large exponents and negative powers.
+* Uses **squaring** to reduce repeated multiplications.
+
+**Key idea:**
+
+> Break down exponent `n` into binary bits. Multiply only when bit = 1, and square the base each step.
+
+---
+
+
+```
